@@ -85,11 +85,16 @@ def prepare(src: str, polish_css: str) -> str:
         secret = os.environ.get(key)
         if secret:
             html = html.replace(secret, "")
+    secure_path = Path(__file__).resolve().parents[1] / "live" / "secure-boot.js"
+    secure_boot = secure_path.read_text(encoding="utf-8")
     inject = (
         '<style id="he-visual-polish">\n'
         + polish_css
         + "\n</style>\n"
         + POLISH_BOOT
+        + '<script id="he-secure-boot">\n'
+        + secure_boot
+        + "\n</script>\n"
     )
     idx = html.rfind("</body>")
     if idx < 0:

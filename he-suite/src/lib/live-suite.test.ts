@@ -29,3 +29,14 @@ test("prepared suite uses the local calc proxy and visual polish only", () => {
   assert.match(html, /id="he-visual-polish"/);
   assert.equal(html.includes('id="he-lock"'), false);
 });
+
+test("prepared suite keeps SMS and admin secrets off the browser", () => {
+  assert.match(html, /id="he-secure-boot"/);
+  assert.match(html, /\/api\/suite-sms/);
+  assert.match(html, /\/api\/suite-admin/);
+  assert.match(html, /localStorage\.removeItem\(key\)/);
+  assert.equal(html.includes('localStorage.setItem("HE_SMS_SEC"'), false);
+  const boot = html.slice(html.indexOf('id="he-secure-boot"'));
+  assert.equal(boot.includes("api.twilio.com"), false);
+  assert.match(boot, /\/api\/suite-sms/);
+});

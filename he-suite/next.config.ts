@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/", destination: "/suite.html" },
       { source: "/he-api.php", destination: "/api/he-api" },
+      { source: "/he-sms.php", destination: "/api/suite-sms" },
     ];
   },
   turbopack: {
