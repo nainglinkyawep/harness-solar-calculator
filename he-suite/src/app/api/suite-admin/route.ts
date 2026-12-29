@@ -1,20 +1,8 @@
 import { adminPassword, bodyHasSecrets, resetLicenseKey, smsConfigReady } from "@/lib/suite-sms";
-
-function sameOrigin(request: Request) {
-  const host = request.headers.get("host") || "";
-  const origin = request.headers.get("origin") || "";
-  const referer = request.headers.get("referer") || "";
-  const source = origin || referer;
-  if (!source) return false;
-  try {
-    return new URL(source).host === host;
-  } catch {
-    return false;
-  }
-}
+import { allowSuiteWrite } from "@/lib/suite-write-origin";
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request)) return Response.json({ ok: false, message: "Forbidden" }, { status: 403 });
+  if (!allowSuiteWrite(request)) return Response.json({ ok: false, message: "Forbidden" }, { status: 403 });
   let body: Record<string, unknown> = {};
   try {
     body = (await request.json()) as Record<string, unknown>;
