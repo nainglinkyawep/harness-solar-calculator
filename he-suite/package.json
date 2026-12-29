@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
-    "test": "node --experimental-strip-types --test src/lib/calc.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/calc.test.ts src/lib/live-calc.test.ts src/lib/live-suite.test.ts src/lib/suite-sms.test.ts src/lib/suite-sms-limit.test.ts src/lib/suite-write-origin.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -1,0 +1,146 @@
+/* Visual polish only. Live layout, inputs, tabs, and methods stay unchanged. */
+
+html, body {
+  background: #e8eee8 !important;
+  color: #142018;
+  font-family: "Segoe UI", system-ui, "Noto Sans Myanmar", sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+#HE-Solar-Calculator { color: #142018; }
+
+#he-ws-bar { padding-bottom: 18px; }
+#he-ws-bar button {
+  min-height: 40px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+
+#he-ws-hide,
+#he-ws-show {
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+}
+
+.he-input,
+input.he-input,
+select.he-input,
+textarea.he-input,
+#HE-Solar-Calculator input[type="text"],
+#HE-Solar-Calculator input[type="number"],
+#HE-Solar-Calculator input[type="email"],
+#HE-Solar-Calculator select,
+#HE-Solar-Calculator textarea {
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  border-radius: 10px;
+  color: #142018;
+}
+
+#HE-Solar-Calculator label,
+.he-field label {
+  color: #24352b;
+  font-weight: 700;
+}
+
+.load-sched {
+  margin-top: 10px !important;
+  padding: 10px !important;
+  border: 1px solid #d5e0d4;
+  border-radius: 12px;
+  background: #f7faf6;
+}
+
+.load-sched-label { color: #14532d !important; font-size: 0.82rem !important; }
+.load-sched-sum { color: #2f4a3a !important; font-size: 0.8rem !important; }
+.load-sched-note { color: #3f5346 !important; font-size: 0.75rem !important; line-height: 1.45; }
+
+.load-sched-actions button {
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  font-size: 0.78rem !important;
+}
+
+.load-sched-hours { gap: 6px !important; }
+
+.load-sched-hours button {
+  width: 34px !important;
+  min-height: 34px !important;
+  font-size: 0.75rem !important;
+  border-radius: 8px !important;
+}
+
+.he-btn-del {
+  min-width: 40px !important;
+  min-height: 40px !important;
+}
+
+#he-legal-fab a,
+#he-legal-fab button {
+  min-height: 40px !important;
+}
+
+#HE-Solar-Calculator { padding-bottom: 96px !important; }
+
+@media (max-width: 860px) {
+  body { overflow-x: hidden; }
+
+  #he-ws-bar button { min-height: 44px !important; }
+
+  .he-input,
+  input.he-input,
+  select.he-input,
+  #HE-Solar-Calculator input[type="text"],
+  #HE-Solar-Calculator input[type="number"],
+  #HE-Solar-Calculator select {
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+
+  .load-sched-hours {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px !important;
+  }
+
+  .load-sched-hours button {
+    width: auto !important;
+    min-height: 40px !important;
+    font-size: 0.82rem !important;
+  }
+
+  .load-sched-actions button {
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+  }
+
+  #he-legal-fab {
+    position: static !important;
+    right: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: auto !important;
+    align-items: stretch !important;
+    width: auto;
+    max-width: none;
+    margin: 18px 12px 20px;
+    padding: 0;
+  }
+
+  #he-legal-fab a,
+  #he-legal-fab button {
+    width: 100%;
+    text-align: center;
+  }
+
+  #he-mode-float {
+    position: static !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 8px 12px 16px;
+  }
+
+  #HE-Solar-Calculator { padding-bottom: 24px !important; }
+}

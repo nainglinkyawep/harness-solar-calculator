@@ -1,6 +1,6 @@
 # Harness Engineering – HE Solar Design Suite
 
-Next.js installer design screen for Myanmar sites. The live WordPress suite on training.harnessengineering.com is unchanged.
+Local preview of the live suite at `https://training.harnessengineering.com/he-solar-design-suite/`. Structure, inputs, and calculations stay the live methods. Only visual spacing, type, contrast, and phone usability are polished. The live WordPress site is unchanged.
 
 ## Run
 
@@ -11,6 +11,4 @@ npm test
 npm run dev -- -H 127.0.0.1 -p 43127
 ```
 
-Open `http://127.0.0.1:43127`.
-
-The older placeholder page is still in `index.html`. Full notes are in `he-suite/HE-Solar-Design-Suite.md`.
+Open `http://localhost:43127`.
