@@ -10510,14 +10510,32 @@ textarea.he-input,
   }
 
   #he-legal-fab {
+    position: static !important;
     right: auto !important;
-    left: 10px !important;
-    bottom: 72px !important;
-    align-items: flex-start !important;
-    max-width: calc(100vw - 20px);
+    left: auto !important;
+    bottom: auto !important;
+    z-index: auto !important;
+    align-items: stretch !important;
+    width: auto;
+    max-width: none;
+    margin: 18px 12px 20px;
+    padding: 0;
   }
 
-  #HE-Solar-Calculator { padding-bottom: 140px !important; }
+  #he-legal-fab a,
+  #he-legal-fab button {
+    width: 100%;
+    text-align: center;
+  }
+
+  #he-mode-float {
+    position: static !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 8px 12px 16px;
+  }
+
+  #HE-Solar-Calculator { padding-bottom: 24px !important; }
 }
 
 </style>
@@ -10536,6 +10554,15 @@ textarea.he-input,
       if (window.matchMedia("(max-width: 860px)").matches && localStorage.getItem("he-ws-bar") !== "1") {
         var root = document.getElementById("HE-Solar-Calculator");
         if (root) root.classList.add("he-ws-collapsed");
+      }
+    } catch (e) {}
+    try {
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        var host = document.getElementById("HE-Solar-Calculator") || document.body;
+        var fab = document.getElementById("he-legal-fab");
+        var mode = document.getElementById("he-mode-float");
+        if (fab) host.appendChild(fab);
+        if (mode) host.appendChild(mode);
       }
     } catch (e) {}
   });

@@ -115,6 +115,15 @@ POLISH_BOOT = """<script id="he-visual-polish-boot">
         if (root) root.classList.add("he-ws-collapsed");
       }
     } catch (e) {}
+    try {
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        var host = document.getElementById("HE-Solar-Calculator") || document.body;
+        var fab = document.getElementById("he-legal-fab");
+        var mode = document.getElementById("he-mode-float");
+        if (fab) host.appendChild(fab);
+        if (mode) host.appendChild(mode);
+      }
+    } catch (e) {}
   });
 })();
 </script>
