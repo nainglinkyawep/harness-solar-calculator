@@ -15,8 +15,6 @@ npm run dev -- -H 127.0.0.1 -p 43127
 
 Open `http://127.0.0.1:43127`.
 
-The screen works on a phone and a desktop. Myanmar and English stay available, and the eight design steps are unchanged.
-
 ## What it checks
 
 - Daily and night energy from the 24-hour load schedule.

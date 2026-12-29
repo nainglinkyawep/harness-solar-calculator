@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Noto_Sans_Myanmar, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
@@ -16,13 +16,6 @@ const myanmar = Noto_Sans_Myanmar({
 export const metadata: Metadata = {
   title: "HE Solar Design Suite",
   description: "Installer solar design checks for Myanmar sites: loads, strings, cables, earth, yield, and payback.",
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#12352a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
