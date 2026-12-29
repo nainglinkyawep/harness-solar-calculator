@@ -1,5 +1,5 @@
-import { Suite } from "@/components/suite";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <Suite />;
+  redirect("/suite.html");
 }
