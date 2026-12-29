@@ -1,18 +1,16 @@
-# Harness Engineering – Solar Calculator
+# Harness Engineering – HE Solar Design Suite
 
-Standalone HTML Solar Calculator for Myanmar (Harness Engineering).
+Next.js installer design screen for Myanmar sites. The live WordPress suite on training.harnessengineering.com is unchanged.
 
-## How to use
+## Run
 
-1. Download `index.html`
-2. Open it in any modern browser (Chrome, Edge, Firefox)
-3. No server required – fully self-contained
+```bash
+cd he-suite
+npm install
+npm test
+npm run dev -- -H 127.0.0.1 -p 43127
+```
 
-## Live preview
+Open `http://127.0.0.1:43127`.
 
-After enabling **GitHub Pages**:
-- Go to repo Settings → Pages → Source = Deploy from a branch → main / root → Save
-- Then open: https://nainglinkyawep.github.io/harness-solar-calculator/
-
-Or use HTML preview service:
-https://htmlpreview.github.io/?https://github.com/nainglinkyawep/harness-solar-calculator/blob/main/index.html
+The older placeholder page is still in `index.html`. Full notes are in `he-suite/HE-Solar-Design-Suite.md`.
