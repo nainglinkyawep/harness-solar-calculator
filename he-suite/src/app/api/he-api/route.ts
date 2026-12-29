@@ -4,6 +4,7 @@ const LIVE_REFERER = "https://training.harnessengineering.com/he-solar-design-su
 const MAX_BODY_BYTES = 1_000_000;
 const SESSION_COOKIE = "he_proxy_sid";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const MAX_SESSIONS = 200;
 
 type Session = { cookies: Map<string, string>; touched: number };
 
@@ -29,6 +30,17 @@ function sessionFor(request: Request) {
     const session = sessions.get(existing)!;
     session.touched = now;
     return { id: existing, session, created: false };
+  }
+  if (sessions.size >= MAX_SESSIONS) {
+    let oldestId = "";
+    let oldest = now;
+    for (const [id, session] of sessions) {
+      if (session.touched <= oldest) {
+        oldest = session.touched;
+        oldestId = id;
+      }
+    }
+    if (oldestId) sessions.delete(oldestId);
   }
   const id = crypto.randomUUID();
   const session = { cookies: new Map<string, string>(), touched: now };
