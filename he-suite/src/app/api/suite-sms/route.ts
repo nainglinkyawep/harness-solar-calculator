@@ -1,4 +1,5 @@
-import { bodyHasSecrets, sendSuiteSms } from "@/lib/suite-sms";
+import { bodyHasSecrets, myanmarSmsNumber, sendSuiteSms } from "@/lib/suite-sms";
+import { allowSuiteSms } from "@/lib/suite-sms-limit";
 import { allowSuiteWrite } from "@/lib/suite-write-origin";
 
 const MAX_BODY = 20_000;
@@ -16,8 +17,11 @@ export async function POST(request: Request) {
   if (bodyHasSecrets(body)) {
     return Response.json({ ok: false, error: "SMS secrets stay on the server" }, { status: 400 });
   }
-  const to = String(body.to || body.phone || "");
+  const to = myanmarSmsNumber(String(body.to || body.phone || ""));
   const message = String(body.message || body.text || "");
-  const result = await sendSuiteSms(to, message);
+  if (!to) return Response.json({ ok: false, error: "phone" }, { status: 400 });
+  const allowed = allowSuiteSms(request, to, message);
+  if (!allowed.ok) return Response.json({ ok: false, error: allowed.error }, { status: allowed.status });
+  const result = await sendSuiteSms(allowed.to, allowed.text);
   return Response.json(result, { status: result.ok ? 200 : 502 });
 }

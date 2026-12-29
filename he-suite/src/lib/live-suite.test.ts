@@ -39,4 +39,15 @@ test("prepared suite keeps SMS and admin secrets off the browser", () => {
   const boot = html.slice(html.indexOf('id="he-secure-boot"'));
   assert.equal(boot.includes("api.twilio.com"), false);
   assert.match(boot, /\/api\/suite-sms/);
+  assert.match(boot, /action: "save_config", password: typed/);
+  assert.match(boot, /action: "reset", key: key, password: typed/);
+  assert.equal(boot.includes('localStorage.setItem("he-admin-pass"'), false);
+});
+
+test("server SMS stays on SMS Gate or Twilio", () => {
+  const source = readFileSync(path.join(process.cwd(), "src/lib/suite-sms.ts"), "utf8");
+  assert.equal(source.includes("he-sms.php"), false);
+  assert.equal(source.includes("training.harnessengineering.com/wp-content/he-sms.php"), false);
+  assert.match(source, /api\.sms-gate\.app/);
+  assert.match(source, /api\.twilio\.com/);
 });

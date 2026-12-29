@@ -76,7 +76,7 @@
         msg.textContent = "စစ်ဆေးနေသည်...";
         msg.style.color = "#384";
       }
-      postJson("/api/suite-admin", { action: "save_config" })
+      postJson("/api/suite-admin", { action: "save_config", password: typed })
         .then(function (res) {
           clearSecrets();
           if (pass) pass.value = "";
@@ -126,7 +126,7 @@
         msg.textContent = "Reset လုပ်နေသည်...";
         msg.style.color = "#384";
       }
-      postJson("/api/suite-admin", { action: "reset", key: key })
+      postJson("/api/suite-admin", { action: "reset", key: key, password: typed })
         .then(function (res) {
           if (passEl) passEl.value = "";
           if (!msg) return;

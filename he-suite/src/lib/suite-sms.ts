@@ -1,18 +1,10 @@
-const LIVE_SMS = "https://training.harnessengineering.com/wp-content/he-sms.php";
+import { createHash, timingSafeEqual } from "node:crypto";
+
 const LIVE_LICENSE = "https://training.harnessengineering.com/wp-content/he-api.php";
 const SMS_GATE = "https://api.sms-gate.app/3rdparty/v1/messages";
 
-const SECRET_KEYS = [
-  "admin",
-  "pass",
-  "password",
-  "sid",
-  "token",
-  "twilioSid",
-  "twilioToken",
-  "sms_sec",
-  "sms_key",
-];
+const SMS_SECRET_KEYS = ["sid", "token", "twilioSid", "twilioToken", "sms_sec", "sms_key"];
+const SECRET_KEYS = ["admin", "pass", "password", ...SMS_SECRET_KEYS];
 
 export type SmsConfig = {
   provider: string;
@@ -46,11 +38,29 @@ export function adminPassword() {
   return env("ADMIN_PASSWORD");
 }
 
+function filled(value: unknown) {
+  return typeof value === "string" ? value.trim().length > 0 : value != null && value !== "";
+}
+
 export function bodyHasSecrets(body: Record<string, unknown>) {
-  return SECRET_KEYS.some((key) => {
-    const value = body[key];
-    return typeof value === "string" ? value.trim().length > 0 : value != null && value !== "";
-  });
+  return SECRET_KEYS.some((key) => filled(body[key]));
+}
+
+export function bodyHasSmsSecrets(body: Record<string, unknown>) {
+  return SMS_SECRET_KEYS.some((key) => filled(body[key]));
+}
+
+export function typedAdminPassword(body: Record<string, unknown>) {
+  const value = body.password;
+  return typeof value === "string" ? value : "";
+}
+
+export function adminPasswordMatches(typed: string) {
+  const expected = adminPassword();
+  if (!expected || !typed) return false;
+  const left = createHash("sha256").update(typed).digest();
+  const right = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(left, right);
 }
 
 export function toE164(phone: string) {
@@ -61,6 +71,11 @@ export function toE164(phone: string) {
   if (local.startsWith("0") && local.length >= 9) return `+95${local.slice(1)}`;
   if (local.length >= 8) return `+95${local}`;
   return "";
+}
+
+export function myanmarSmsNumber(phone: string) {
+  const to = toE164(phone);
+  return /^\+95\d{8,11}$/.test(to) ? to : "";
 }
 
 async function readJson(response: Response) {
@@ -111,27 +126,6 @@ async function sendTwilio(to: string, message: string, sid: string, token: strin
   return { ok: response.ok && okPayload(data), data, error: String(data.error || data.message || ""), via: "twilio" };
 }
 
-async function sendViaLiveSms(to: string, message: string, config: SmsConfig) {
-  const response = await fetch(LIVE_SMS, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      provider: config.provider || "android",
-      to,
-      message,
-      sid: config.gateUser,
-      token: config.gatePass,
-      from: config.twilioFrom,
-      twilioSid: config.twilioSid,
-      twilioToken: config.twilioToken,
-      sim: "1",
-    }),
-    cache: "no-store",
-  });
-  const data = await readJson(response);
-  return { ok: response.ok && okPayload(data), data, error: String(data.error || data.message || "") };
-}
-
 export async function sendSuiteSms(phone: string, message: string) {
   const to = toE164(phone);
   const text = message.trim();
@@ -147,12 +141,7 @@ export async function sendSuiteSms(phone: string, message: string) {
   if (config.gateUser && config.gatePass) {
     const gate = await sendSmsGate(to, text, config.gateUser, config.gatePass);
     if (gate.ok) return gate;
-  }
-
-  if (config.gateUser || config.twilioSid) {
-    const live = await sendViaLiveSms(to, text, config);
-    if (live.ok) return live;
-    return { ok: false, error: live.error || "SMS Gate / he-sms.php အသစ် တင်ပါ။ ရုံးဖုန်းမှာ START SERVICE ဖွင့်ထားပါ။" };
+    return { ok: false, error: gate.error || "SMS Gate အသစ် တင်ပါ။ ရုံးဖုန်းမှာ START SERVICE ဖွင့်ထားပါ။" };
   }
 
   return { ok: false, error: "SMS Gate Username နှင့် ရုံးဖုန်း START SERVICE စစ်ပါ" };

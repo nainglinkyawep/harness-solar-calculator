@@ -1,4 +1,11 @@
-import { adminPassword, bodyHasSecrets, resetLicenseKey, smsConfigReady } from "@/lib/suite-sms";
+import {
+  adminPassword,
+  adminPasswordMatches,
+  bodyHasSmsSecrets,
+  resetLicenseKey,
+  smsConfigReady,
+  typedAdminPassword,
+} from "@/lib/suite-sms";
 import { allowSuiteWrite } from "@/lib/suite-write-origin";
 
 export async function POST(request: Request) {
@@ -9,11 +16,14 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ ok: false, message: "Invalid JSON" }, { status: 400 });
   }
-  if (bodyHasSecrets(body)) {
+  if (bodyHasSmsSecrets(body)) {
     return Response.json({ ok: false, message: "Admin password and SMS settings stay on the server" }, { status: 400 });
   }
   if (!adminPassword()) {
     return Response.json({ ok: false, message: "Admin password မမှန်ပါ သို့မဟုတ် ဆာဗာမရောက်ပါ" }, { status: 503 });
+  }
+  if (!adminPasswordMatches(typedAdminPassword(body))) {
+    return Response.json({ ok: false, message: "Admin password မမှန်ပါ သို့မဟုတ် ဆာဗာမရောက်ပါ" }, { status: 401 });
   }
 
   const action = String(body.action || "");
