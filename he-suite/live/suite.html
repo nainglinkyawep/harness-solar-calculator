@@ -9396,11 +9396,11 @@ function HE_FrameMarkOut(){
     'Grounding Clamp':3500
   };
 
-  // Palm Tree XLPE 2 Coat, price per meter. 2.5mm² is estimated from the 4mm² rate.
+  // RR AC CABLE 100 Meter Coil. Per metre = round((roll/100)*1.10). 50mm² unchanged.
   var AC_CABLE={
-    '2.5mm²':2900,
-    '4mm²':4470, '6mm²':6333, '10mm²':10207, '16mm²':15347,
-    '25mm²':23766, '35mm²':32333, '50mm²':43359
+    '2.5mm²':3476,
+    '4mm²':5434, '6mm²':8008, '10mm²':13475, '16mm²':21483,
+    '25mm²':33792, '35mm²':47817, '50mm²':43359
   };
   // 4–16mm² solar DC cable is estimated per meter. 25–50mm² stays on the earlier list.
   var DC_CABLE={
@@ -9432,8 +9432,9 @@ function HE_FrameMarkOut(){
     var k=lugKey(size);
     return LUG_PRICE[k]!=null ? LUG_PRICE[k] : NaN;
   }
+  // RR Earth Cable LENGTH 100M. Per metre = round((roll/100)*1.10). 16mm² and larger unchanged.
   var EARTH={
-    '2.5mm²':2900, '4mm²':4470, '6mm²':6333, '10mm²':10207, '16mm²':15347,
+    '2.5mm²':3080, '4mm²':4818, '6mm²':7282, '10mm²':11946, '16mm²':15347,
     '25mm²':23766, '35mm²':32333, '50mm²':43359, '70mm²':61388, '95mm²':84260,
     '120mm²':106400, '150mm²':133000, '185mm²':164100, '240mm²':212800
   };
