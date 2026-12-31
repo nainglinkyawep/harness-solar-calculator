@@ -14,6 +14,12 @@
     "mm-sms-twilio-token",
     "he-admin-pass",
   ];
+  var originalsSaved = false;
+  var originalMmSendSms = null;
+  var originalMmSmsCfg = null;
+  var originalEuLeadSend = null;
+  var rewrittenMmSendSms = null;
+  var rewrittenMmSmsCfg = null;
 
   function clearSecrets() {
     SECRET_STORE.forEach(function (key) {
@@ -35,14 +41,110 @@
     });
   }
 
+  function requestUrl(input) {
+    try {
+      if (typeof input === "string") return input;
+      if (input && typeof input.url === "string") return input.url;
+    } catch (e) {}
+    return "";
+  }
+
+  function isHeSmsUrl(url) {
+    return /(?:^|\/)he-sms\.php(?:$|\?)/.test(String(url || ""))
+      || String(url || "").indexOf("training.harnessengineering.com/wp-content/he-sms.php") >= 0;
+  }
+
+  function installEndUserFetch() {
+    if (window.__heEuFetchWrapped) return;
+    window.__heEuFetchWrapped = true;
+    var nativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = requestUrl(input);
+      if (window.__heEuLeadActive && isHeSmsUrl(url)) {
+        var nextInit = init;
+        if (!nextInit && input && typeof input !== "string") {
+          nextInit = {
+            method: input.method,
+            headers: input.headers,
+            body: input.body,
+            credentials: input.credentials,
+          };
+        }
+        return nativeFetch("/api/he-sms", nextInit);
+      }
+      return nativeFetch(input, init);
+    };
+  }
+
+  function saveOriginals() {
+    if (originalsSaved) return;
+    originalMmSendSms = window.HE_MmSendSms;
+    originalMmSmsCfg = window.HE_MmSmsCfg;
+    originalEuLeadSend = window.HE_EuLeadSend;
+    originalsSaved = true;
+  }
+
+  function restoreEndUserSms() {
+    window.__heEuLeadActive = false;
+    if (rewrittenMmSendSms) window.HE_MmSendSms = rewrittenMmSendSms;
+    if (rewrittenMmSmsCfg) window.HE_MmSmsCfg = rewrittenMmSmsCfg;
+  }
+
+  function deskText() {
+    var out = document.getElementById("eu-desk-out");
+    return out ? String(out.textContent || out.innerHTML || "") : "";
+  }
+
+  function wrapEndUserSend() {
+    if (typeof originalEuLeadSend !== "function") return;
+    window.HE_EuLeadSend = function () {
+      var args = arguments;
+      var restored = false;
+      function restoreOnce() {
+        if (restored) return;
+        restored = true;
+        restoreEndUserSms();
+      }
+      window.__heEuLeadActive = true;
+      if (typeof originalMmSmsCfg === "function") window.HE_MmSmsCfg = originalMmSmsCfg;
+      if (typeof originalMmSendSms === "function") {
+        window.HE_MmSendSms = function (phone, message, done) {
+          return originalMmSendSms(phone, message, function (res) {
+            restoreOnce();
+            if (typeof done === "function") done(res);
+          });
+        };
+      }
+      var result;
+      try {
+        result = originalEuLeadSend.apply(this, args);
+      } catch (err) {
+        restoreOnce();
+        throw err;
+      }
+      // Validation returns before any send. Keep the original SMS function
+      // and the he-sms.php proxy until the async customer SMS callback.
+      if (deskText().indexOf("ပို့နေသည်") < 0) restoreOnce();
+      setTimeout(restoreOnce, 120000);
+      return result;
+    };
+  }
+
   function install() {
+    saveOriginals();
+    installEndUserFetch();
+    if (window.__heEuLeadActive) {
+      wrapEndUserSend();
+      return;
+    }
     clearSecrets();
 
-    window.HE_MmSmsCfg = function () {
+    rewrittenMmSmsCfg = function () {
       return { provider: "android", sid: "", token: "", from: "", twilioSid: "", twilioToken: "", sim: "1" };
     };
+    window.HE_MmSmsCfg = rewrittenMmSmsCfg;
 
-    window.HE_MmSendSms = function (phone, message, done) {
+    rewrittenMmSendSms = function (phone, message, done) {
       done = done || function () {};
       var to = phone;
       try {
@@ -60,6 +162,8 @@
           done({ ok: false, error: "SMS Gate / he-sms.php အသစ် တင်ပါ။ ရုံးဖုန်းမှာ START SERVICE ဖွင့်ထားပါ။" });
         });
     };
+    window.HE_MmSendSms = rewrittenMmSendSms;
+    wrapEndUserSend();
 
     window.HE_AdminSaveLead = function () {
       var pass = document.getElementById("he-admin-pass");

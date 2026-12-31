@@ -44,6 +44,30 @@ test("prepared suite keeps SMS and admin secrets off the browser", () => {
   assert.equal(boot.includes('localStorage.setItem("he-admin-pass"'), false);
 });
 
+test("End User keeps the live company lead email and original send path", () => {
+  const lead = html.match(/id="mm-lead-email" class="he-input" type="email" value="([^"]+)" placeholder="([^"]+)"/);
+  assert.ok(lead);
+  assert.equal(lead[1], lead[2]);
+  assert.match(lead[1], /@/);
+  assert.equal(html.includes(`_0xd895fb='${lead[1]}'`), true);
+  assert.equal(html.includes(`window['HE_ADMIN_EMAIL']='${lead[1]}'`), true);
+  assert.equal(html.includes(`window['HE_ADMIN_EMAIL']||'${lead[1]}'`), true);
+  assert.match(html, /https:\/\/training\.harnessengineering\.com\/wp-content\/he-sms\.php/);
+  assert.match(html, /https:\/\/formsubmit\.co\/ajax\//);
+  const boot = html.slice(html.indexOf('id="he-secure-boot"'));
+  assert.match(boot, /originalEuLeadSend/);
+  assert.match(boot, /originalMmSendSms/);
+  assert.match(boot, /originalMmSmsCfg/);
+  assert.match(boot, /\/api\/he-sms/);
+  assert.equal(boot.includes("}, 50);"), false);
+  assert.match(boot, /if \(window\.__heEuLeadActive\)/);
+  const proxy = readFileSync(path.join(process.cwd(), "src/app/api/he-sms/route.ts"), "utf8");
+  assert.match(proxy, /training\.harnessengineering\.com\/wp-content\/he-sms\.php/);
+  const prepare = readFileSync(path.join(process.cwd(), "scripts/prepare-live-suite.py"), "utf8");
+  assert.equal(prepare.includes('r"\\1\\2\\3"'), false);
+  assert.equal(prepare.includes("lead_email"), true);
+});
+
 test("server SMS stays on SMS Gate or Twilio", () => {
   const source = readFileSync(path.join(process.cwd(), "src/lib/suite-sms.ts"), "utf8");
   assert.equal(source.includes("he-sms.php"), false);
