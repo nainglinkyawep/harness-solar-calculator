@@ -57,7 +57,10 @@ test("End User keeps the live company lead email and original send path", () => 
   const boot = html.slice(html.indexOf('id="he-secure-boot"'));
   assert.match(boot, /originalEuLeadSend/);
   assert.match(boot, /originalMmSendSms/);
+  assert.match(boot, /originalMmSmsCfg/);
   assert.match(boot, /\/api\/he-sms/);
+  assert.equal(boot.includes("}, 50);"), false);
+  assert.match(boot, /if \(window\.__heEuLeadActive\)/);
   const proxy = readFileSync(path.join(process.cwd(), "src/app/api/he-sms/route.ts"), "utf8");
   assert.match(proxy, /training\.harnessengineering\.com\/wp-content\/he-sms\.php/);
   const prepare = readFileSync(path.join(process.cwd(), "scripts/prepare-live-suite.py"), "utf8");

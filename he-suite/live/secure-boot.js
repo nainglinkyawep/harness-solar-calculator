@@ -90,6 +90,11 @@
     if (rewrittenMmSmsCfg) window.HE_MmSmsCfg = rewrittenMmSmsCfg;
   }
 
+  function deskText() {
+    var out = document.getElementById("eu-desk-out");
+    return out ? String(out.textContent || out.innerHTML || "") : "";
+  }
+
   function wrapEndUserSend() {
     if (typeof originalEuLeadSend !== "function") return;
     window.HE_EuLeadSend = function () {
@@ -117,11 +122,9 @@
         restoreOnce();
         throw err;
       }
-      setTimeout(function () {
-        var out = document.getElementById("eu-desk-out");
-        var text = out ? String(out.textContent || out.innerHTML || "") : "";
-        if (text.indexOf("ပို့နေသည်") < 0) restoreOnce();
-      }, 50);
+      // Validation returns before any send. Keep the original SMS function
+      // and the he-sms.php proxy until the async customer SMS callback.
+      if (deskText().indexOf("ပို့နေသည်") < 0) restoreOnce();
       setTimeout(restoreOnce, 120000);
       return result;
     };
@@ -130,6 +133,10 @@
   function install() {
     saveOriginals();
     installEndUserFetch();
+    if (window.__heEuLeadActive) {
+      wrapEndUserSend();
+      return;
+    }
     clearSecrets();
 
     rewrittenMmSmsCfg = function () {
