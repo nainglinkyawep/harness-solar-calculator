@@ -75,15 +75,16 @@ def prepare(src: str, polish_css: str) -> str:
             raise SystemExit(f"expected host wipe snippet missing: {old[:48]}")
         html = html.replace(old, new)
     html = html.replace(LIVE_API, "/he-api.php")
-    html = re.sub(
-        r'(<input id="mm-lead-email" class="he-input" type="email" value=")[^"]*(" placeholder=")[^"]*(">)',
-        r"\1\2\3",
+    lead_email = ""
+    lead_match = re.search(
+        r'<input id="mm-lead-email" class="he-input" type="email" value="([^"]*)"',
         html,
-        count=1,
     )
+    if lead_match:
+        lead_email = lead_match.group(1)
     for key in ("DEYE_EMAIL", "wordpressemail"):
         secret = os.environ.get(key)
-        if secret:
+        if secret and secret != lead_email:
             html = html.replace(secret, "")
     secure_path = Path(__file__).resolve().parents[1] / "live" / "secure-boot.js"
     secure_boot = secure_path.read_text(encoding="utf-8")
